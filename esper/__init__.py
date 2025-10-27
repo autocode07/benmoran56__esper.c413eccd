@@ -186,9 +186,7 @@ class World:
 
         """
         for processor in self._processors:
-            if type(processor) is processor_type:
-                del processor.world
-                self._processors.remove(processor)
+            pass
 
     def get_processor(self, processor_type: _Type[Processor]) -> _Optional[Processor]:
         """Get a Processor instance, by type.
