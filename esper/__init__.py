@@ -203,35 +203,6 @@ class World:
         else:
             return None
 
-    def create_entity(self, *components: _C) -> int:
-        """Create a new Entity, with optional Components.
-
-        This method returns an Entity ID, which is a plain integer.
-        You can optionally pass one or more Component instances to be
-        assigned to the Entity on creation. Components can be also be
-        added later with the :py:meth:`esper.World.add_component` method.
-        """
-        self._next_entity_id += 1
-
-        entity = self._next_entity_id
-
-        if entity not in self._entities:
-            self._entities[entity] = {}
-
-        for component_instance in components:
-
-            component_type = type(component_instance)
-
-            if component_type not in self._components:
-                self._components[component_type] = set()
-
-            self._components[component_type].add(entity)
-
-            self._entities[entity][component_type] = component_instance
-            self.clear_cache()
-
-        return entity
-
     def delete_entity(self, entity: int, immediate: bool = False) -> None:
         """Delete an Entity from the World.
 
@@ -340,12 +311,6 @@ class World:
         self.clear_cache()
         return entity
 
-    def _get_component(self, component_type: _Type[_C]) -> _Iterable[_Tuple[int, _C]]:
-        entity_db = self._entities
-
-        for entity in self._components.get(component_type, []):
-            yield entity, entity_db[entity][component_type]
-
     def _get_components(self, *component_types: _Type[_C]) -> _Iterable[_Tuple[int, _List[_C]]]:
         entity_db = self._entities
         comp_db = self._components
@@ -385,18 +350,6 @@ class World:
             return self._get_components_cache.setdefault(
                 component_types, list(self._get_components(*component_types))
             )
-
-    def try_component(self, entity: int, component_type: _Type[_C]) -> _Optional[_C]:
-        """Try to get a single component type for an Entity.
-
-        This method will return the requested Component if it exists,
-        or None if it does not. This allows a way to access optional Components
-        that may or may not exist, without having to first query if the Entity
-        has the Component type.
-        """
-        if component_type in self._entities[entity]:
-            return self._entities[entity][component_type]
-        return None
 
     def try_components(self, entity: int, *component_types: _Type[_C]) -> _Optional[_List[_List[_C]]]:
         """Try to get a multiple component types for an Entity.
