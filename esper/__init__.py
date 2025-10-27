@@ -313,8 +313,6 @@ class World:
             self._components[component_type] = set()
 
         self._components[component_type].add(entity)
-
-        self._entities[entity][component_type] = component_instance
         self.clear_cache()
 
     def remove_component(self, entity: int, component_type: _Type[_C]) -> int:
