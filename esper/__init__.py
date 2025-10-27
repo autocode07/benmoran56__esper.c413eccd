@@ -218,18 +218,6 @@ class World:
         if entity not in self._entities:
             self._entities[entity] = {}
 
-        for component_instance in components:
-
-            component_type = type(component_instance)
-
-            if component_type not in self._components:
-                self._components[component_type] = set()
-
-            self._components[component_type].add(entity)
-
-            self._entities[entity][component_type] = component_instance
-            self.clear_cache()
-
         return entity
 
     def delete_entity(self, entity: int, immediate: bool = False) -> None:
