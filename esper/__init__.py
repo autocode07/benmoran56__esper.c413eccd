@@ -67,19 +67,38 @@ def set_handler(name: str, func) -> None:
         event_registry[name].add(_ref(func, _make_callback(name)))
 
 
-def remove_handler(name: str, func) -> None:
+def remove_handler(name: str, func) ->None:
     """Unregister a handler from receiving events of this name.
 
     If the passed function/method is not registered to
     receive the named event, or if the named event does
     not exist, this function call will pass silently.
     """
-    if func not in event_registry.get(name, []):
+    if name not in event_registry:
         return
-
-    event_registry[name].remove(func)
-    if not event_registry[name]:
-        del event_registry[name]
+    
+    # Find the weak reference that matches the function
+    to_remove = None
+    for weak_ref in event_registry[name]:
+        if isinstance(func, _MethodType):
+            # For methods, check if it's a WeakMethod pointing to the same method
+            if isinstance(weak_ref, _WeakMethod):
+                if weak_ref() == func:
+                    to_remove = weak_ref
+                    break
+        else:
+            # For regular functions, check if it's a regular weak ref pointing to the same function
+            if not isinstance(weak_ref, _WeakMethod):
+                if weak_ref() == func:
+                    to_remove = weak_ref
+                    break
+    
+    # Remove the handler if found
+    if to_remove is not None:
+        event_registry[name].remove(to_remove)
+        # Clean up empty registry entries
+        if not event_registry[name]:
+            del event_registry[name]
 
 
 ###################
