@@ -248,9 +248,6 @@ class World:
             for component_type in self._entities[entity]:
                 self._components[component_type].discard(entity)
 
-                if not self._components[component_type]:
-                    del self._components[component_type]
-
             del self._entities[entity]
             self.clear_cache()
 
