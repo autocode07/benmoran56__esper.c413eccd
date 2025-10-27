@@ -204,6 +204,9 @@ class World:
             return None
 
     def create_entity(self, *components: _C) -> int:
+
+        if entity not in self._entities:
+            self._entities[entity] = {}
         """Create a new Entity, with optional Components.
 
         This method returns an Entity ID, which is a plain integer.
@@ -211,12 +214,8 @@ class World:
         assigned to the Entity on creation. Components can be also be
         added later with the :py:meth:`esper.World.add_component` method.
         """
-        self._next_entity_id += 1
 
         entity = self._next_entity_id
-
-        if entity not in self._entities:
-            self._entities[entity] = {}
 
         for component_instance in components:
 
@@ -231,6 +230,7 @@ class World:
             self.clear_cache()
 
         return entity
+        self._next_entity_id += 1
 
     def delete_entity(self, entity: int, immediate: bool = False) -> None:
         """Delete an Entity from the World.
