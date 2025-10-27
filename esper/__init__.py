@@ -437,10 +437,10 @@ class World:
     def _timed_process(self, *args, **kwargs):
         """Track Processor execution time for benchmarking."""
         for processor in self._processors:
-            start_time = _time.process_time()
+            start_time = _time.perf_counter()
             processor.process(*args, **kwargs)
-            process_time = int(round((_time.process_time() - start_time) * 1000, 2))
-            self.process_times[processor.__class__.__name__] = process_time
+            end_time = _time.perf_counter()
+            self.process_times[type(processor)] = end_time - start_time
 
     def process(self, *args, **kwargs):
         """Call the process method on all Processors, in order of their priority.
