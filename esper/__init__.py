@@ -291,7 +291,9 @@ class World:
 
     def has_component(self, entity: int, component_type: _Type[_C]) -> bool:
         """Check if an Entity has a specific Component type."""
-        return component_type in self._entities[entity]
+        return (entity in self._entities and 
+                entity not in self._dead_entities and 
+                component_type in self._entities[entity])
 
     def has_components(self, entity: int, *component_types: _Type[_C]) -> bool:
         """Check if an Entity has all the specified Component types."""
