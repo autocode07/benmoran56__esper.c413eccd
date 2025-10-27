@@ -348,7 +348,6 @@ class World:
 
     def _get_components(self, *component_types: _Type[_C]) -> _Iterable[_Tuple[int, _List[_C]]]:
         entity_db = self._entities
-        comp_db = self._components
 
         try:
             for entity in set.intersection(*[comp_db[ct] for ct in component_types]):
